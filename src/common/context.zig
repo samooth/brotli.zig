@@ -36,11 +36,25 @@ test "context ids are within range" {
     while (p1 < 256) : (p1 += 1) {
         var p2: u16 = 0;
         while (p2 < 256) : (p2 += 1) {
-            inline for (std.meta.fields(ContextType)) |f| {
-                const mode: ContextType = @enumFromInt(f.value);
+            inline for (comptime enumValues(ContextType)) |mode| {
                 const id = contextId(@intCast(p1), @intCast(p2), mode);
                 try std.testing.expect(id < 64);
             }
         }
     }
+}
+
+/// Enum values, working on 0.16 (`fields`) and 0.17 (`field_values`).
+fn enumValues(comptime E: type) [enumFieldCount(E)]E {
+    const info = @typeInfo(E).@"enum";
+    var out: [enumFieldCount(E)]E = undefined;
+    for (&out, 0..) |*o, i| {
+        o.* = @enumFromInt(if (@hasField(@TypeOf(info), "fields")) info.fields[i].value else info.field_values[i]);
+    }
+    return out;
+}
+
+fn enumFieldCount(comptime E: type) usize {
+    const info = @typeInfo(E).@"enum";
+    return if (@hasField(@TypeOf(info), "fields")) info.fields.len else info.field_names.len;
 }

@@ -304,7 +304,7 @@ pub const Decoder = struct {
 
     br: BitReader = .{},
     /// Holds up to 7 leftover input bytes between streaming calls.
-    buffer: [8]u8 align(8) = [_]u8{0} ** 8,
+    buffer: [8]u8 align(8) = @as([8]u8, @splat(0)),
     buffer_length: usize = 0,
     resume_skip_bits: u6 = 0,
 
@@ -331,7 +331,7 @@ pub const Decoder = struct {
     block_len_trees: []HuffmanCode = &.{}, // 3 * HUFFMAN_MAX_SIZE_26
 
     trivial_literal_context: bool = false,
-    trivial_literal_contexts: [8]u32 = .{0} ** 8,
+    trivial_literal_contexts: [8]u32 = @splat(0),
     distance_context: i32 = 0,
     block_length: [3]u64 = .{ 0, 0, 0 },
     block_length_index: u64 = 0,

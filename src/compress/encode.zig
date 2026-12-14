@@ -893,8 +893,8 @@ pub const Encoder = struct {
 
     fn emitAllLiterals(self: *Encoder, mlen: usize) !void {
         var lit_tree_freq: [MAX_LIT_TREES][256]u32 = @splat(@splat(0));
-        var ic_freq = [_]u32{0} ** 704;
-        var dist_freq = [_]u32{0} ** DIST_ALPHABET_MAX;
+        var ic_freq = @as([704]u32, @splat(0));
+        var dist_freq = @as([DIST_ALPHABET_MAX]u32, @splat(0));
 
         // A single literals-only command; the decoder finishes the metablock
         // right after the insert run, so no copy or distance is consumed.
@@ -947,8 +947,8 @@ pub const Encoder = struct {
         if (cmds.items.len == 0) return false;
 
         var lit_tree_freq: [MAX_LIT_TREES][256]u32 = @splat(@splat(0));
-        var ic_freq = [_]u32{0} ** 704;
-        var dist_freq = [_]u32{0} ** DIST_ALPHABET_MAX;
+        var ic_freq = @as([704]u32, @splat(0));
+        var dist_freq = @as([DIST_ALPHABET_MAX]u32, @splat(0));
 
         const planned = try alloc.alloc(PlannedCommand, cmds.items.len + 1);
         defer alloc.free(planned);

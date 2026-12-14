@@ -469,7 +469,7 @@ test "round trip text at several qualities" {
 }
 
 test "round trip highly repetitive data" {
-    var input = [_]u8{0xAB} ** 70000;
+    var input = @as([70000]u8, @splat(0xAB));
     try expectRoundTrip(&input, .{ .quality = 11 });
     try expectRoundTrip(&input, .{ .quality = 1 });
 
@@ -728,7 +728,7 @@ test "large window round trip up to 30 bits" {
 
 test "npostfix and ndirect combinations round trip" {
     const allocator = testing.allocator;
-    const input = "information about the network and the program window repeats here " ** 30;
+    const input = &repeatStr("information about the network and the program window repeats here ", 30);
 
     const combos = [_][2]u32{
         .{ 0, 0 }, .{ 1, 0 }, .{ 2, 4 }, .{ 3, 120 }, .{ 0, 15 }, .{ 1, 8 },
@@ -884,7 +884,7 @@ test "metadata empty payload round trips" {
 
 test "streaming decompression with small feeds" {
     const allocator = testing.allocator;
-    const input = "resumption across sub-byte boundaries must preserve every bit " ** 40;
+    const input = &repeatStr("resumption across sub-byte boundaries must preserve every bit ", 40);
 
     const compressed = try compressWithOptions(allocator, input, .{ .quality = 9 });
     defer allocator.free(compressed);
@@ -909,7 +909,7 @@ test "streaming decompression with small feeds" {
 
 test "streaming decompression with mixed chunk sizes" {
     const allocator = testing.allocator;
-    const input = "streaming decompression must work with arbitrary chunk sizes." ** 20;
+    const input = &repeatStr("streaming decompression must work with arbitrary chunk sizes.", 20);
 
     const compressed = try compressWithOptions(allocator, input, .{ .quality = 9 });
     defer allocator.free(compressed);
@@ -939,4 +939,11 @@ test "streaming decompression with mixed chunk sizes" {
         if (n == 0 and sd.hasError()) return error.BrotliStreamError;
     }
     try testing.expectEqualSlices(u8, input, out.items);
+}
+
+/// Repeats `s` `n` times (the `**` operator was removed in Zig 0.17).
+fn repeatStr(comptime s: []const u8, comptime n: usize) [s.len * n]u8 {
+    var out: [s.len * n]u8 = undefined;
+    for (0..n) |i| @memcpy(out[i * s.len ..][0..s.len], s);
+    return out;
 }
